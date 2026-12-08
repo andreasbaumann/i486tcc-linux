@@ -1,6 +1,6 @@
 #!/bin/oksh
 
-qemu-nbd -f raw root.img -x ROOT &
+qemu-nbd -f raw -t root.img -x ROOT &
 sleep 2 && \
 # NOTE: -kernel/-initrd is QEMU's own direct boot loader, which skips the
 # kernel's real-mode setup code (arch/x86/boot/*) entirely. That means the

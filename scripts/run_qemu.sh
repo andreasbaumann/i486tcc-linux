@@ -1,6 +1,6 @@
 #!/bin/sh
 
-qemu-nbd -f raw root.img -x ROOT &
+qemu-nbd -f raw -t root.img -x ROOT &
 sleep 2 && \
 qemu-system-i386 -cpu 486 -m 24M -machine isapc \
 	-drive "file=floppy00.img,if=floppy,format=raw" \
