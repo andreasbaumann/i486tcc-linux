@@ -519,10 +519,15 @@ if [ "x${CONFIG_DROPBEAR}" = "xy" ]; then
 		# hope the key formats are platform independent or we use qemu-img
 		# to generate the keys). Generating them here is also a security issue
 		# as host keys are supposed to be built on each unique host!
-		mkdir "${BASE}/build/stage1/etc/dropbear"
-		"${BASE}/build/stage1/bin/dropbearkey" -t rsa -f "${BASE}/build/stage1/etc/dropbear/dropbear_rsa_host_key"
-		"${BASE}/build/stage1/bin/dropbearkey" -t ecdsa -f "${BASE}/build/stage1//etc/dropbear/dropbear_ecdsa_host_key"
-		"${BASE}/build/stage1/bin/dropbearkey" -t ed25519 -f "${BASE}/build/stage1//etc/dropbear/dropbear_ed25519_host_key"
+		# keys are kept over rebuilds (dropbearkey refuses to overwrite
+		# an existing key file anyway)
+		mkdir -p "${BASE}/build/stage1/etc/dropbear"
+		for i in rsa ecdsa ed25519; do
+			KEY="${BASE}/build/stage1/etc/dropbear/dropbear_${i}_host_key"
+			if [ ! -f "${KEY}" ]; then
+				"${BASE}/build/stage1/bin/dropbearkey" -t "${i}" -f "${KEY}"
+			fi
+		done
 		cd .. || exit 1
 	else
 		echo "stage1 dropbear exists"
