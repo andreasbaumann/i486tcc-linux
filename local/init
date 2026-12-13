@@ -32,7 +32,7 @@ insmod /lib/modules/crypto/crypto_hash.ko
 insmod /lib/modules/fs/jbd2/jbd2.ko
 insmod /lib/modules/fs/mbcache.ko
 insmod /lib/modules/lib/crc/crc16.ko
-insmod /lib/modules/crypto/crc32c_generic.ko
+insmod /lib/modules/crypto/crc32c-cryptoapi.ko
 insmod /lib/modules/fs/ext4/ext4.ko
 insmod /lib/modules/drivers/block/nbd.ko
 ifconfig -a
