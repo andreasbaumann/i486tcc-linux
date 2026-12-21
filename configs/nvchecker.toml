@@ -263,11 +263,11 @@ github = "n-t-roff/sc"
 use_latest_release = true
 
 [MUTT]
-source = "git"
-git = "https://gitlab.com/muttmua/mutt.git"
-exclude_regex = ".*(muttintl|patch).*"
-from_pattern = 'mutt-(\d+)-(\d+)-(\d+)-rel'
-to_pattern = '\1.\2.\3'
+# release tags come in both "mutt-2-4-3-rel" and "mutt-2-5-rel" (x.y.0) shapes;
+# nvchecker's from_pattern is a single re.sub, which cannot emit a dot for the
+# optional third component only, so normalize the tags with a cmd pipeline
+source = "cmd"
+cmd = 'git ls-remote --tags https://gitlab.com/muttmua/mutt.git | sed -n "s|.*refs/tags/mutt-\([0-9-]*\)-rel$|\1|p" | tr "-" "." | sort -V | tail -1'
 
 [FBSET]
 source = "regex"
