@@ -1,0 +1,22 @@
+--- a/rev.c	2026-12-24 12:23:13.523182932 +0100
++++ b/rev.c	2026-12-24 12:23:13.524452154 +0100
+@@ -25,7 +25,7 @@
+ 		lf = n && line[n - 1] == '\n';
+ 		i = n -= lf;
+ 		for (n = 0; i--;) {
+-			if (UTF8_POINT(line[i])) {
++			if (!UTF8_POINT(line[i])) {
+ 				n++;
+ 			} else {
+ 				fwrite(line + i, 1, n + 1, stdout);
+--- a/tail.c	2026-12-24 12:23:13.523195526 +0100
++++ b/tail.c	2026-12-24 12:23:13.525042278 +0100
+@@ -122,7 +122,7 @@
+ 		case 'm':  /* runes */
+ 			for (p = buf + len - 1, left = count; p >= buf; p--) {
+ 				/* skip utf-8 continuation bytes */
+-				if (UTF8_POINT(*p))
++				if (!UTF8_POINT(*p))
+ 					continue;
+ 				left--;
+ 				if (!left)

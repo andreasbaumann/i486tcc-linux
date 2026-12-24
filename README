@@ -62,6 +62,17 @@ patches
     mnemonics as gcc and clang
   * 'sigsetjmp': replaced 'jecxz 1f' with 'jecxz 1b' and converting the
     far forward jump to a predefied near jump
+- sbase
+  * 'rev' and 'tail -m' were broken upstream by commit 3de61ef
+    ("rev, tail: replace hardcoded code by UTF8_POINT macro", 2024-12-19):
+    the hardcoded test '(c & 0xc0) == 0x80' is true for UTF-8 continuation
+    bytes, but UTF8_POINT(c) in 'util.h' is '((c) & 0xc0) != 0x80' and thus
+    true for code point start bytes, so both call sites test the opposite
+    of what they did before. 'rev' stopped reversing at all ('abc' -> 'abc')
+    and 'tail -m' started counting continuation bytes instead of runes,
+    cutting UTF-8 input mid-sequence. We negate both conditions, which
+    restores the pre-3de61ef behaviour byte for byte.
+    sbase-utf8-point.patch
 - ubase
   * 'sys/sysmacros.h' is missing for 'minor' and 'major'
   * nbd-client gets killed before calling killall5, we cannot mark it
