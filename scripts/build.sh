@@ -170,7 +170,25 @@ if [ "x${CONFIG_SBASE}" = "xy" ]; then
 		cd "sbase-${SBASE_VERSION}" || exit 1
 		patch -Np1 < "${BASE}/patches/sbase-utf8-point.patch"
 		make -j$CPUS sbase-box CC="${BASE}/build/stage1/bin/i386-tcc" LDFLAGS=-static
+		# sbase installs each tool with 'cp -f', which writes through
+		# existing symlinks and so overwrites 'ubase-box' via the shared
+		# 'dd'/'mknod' names (see README): drop the symlinks first,
+		for f in `./sbase-box`; do
+			if [ -L "${BASE}/build/stage1/bin/${f}" ]; then
+				rm -f "${BASE}/build/stage1/bin/${f}"
+			fi
+		done
 		make -j$CPUS sbase-box-install PREFIX="${BASE}/build/stage1"
+		# then give the shared names back to their owner
+		for box in ubase-box abase-box; do
+			if [ -x "${BASE}/build/stage1/bin/${box}" ]; then
+				for f in `"${BASE}/build/stage1/bin/${box}"`; do
+					if [ "`readlink "${BASE}/build/stage1/bin/${f}" 2>/dev/null`" = "sbase-box" ]; then
+						ln -sf "${box}" "${BASE}/build/stage1/bin/${f}"
+					fi
+				done
+			fi
+		done
 		cd .. || exit 1
 	else
 		echo "stage1 sbase exists"

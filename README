@@ -73,6 +73,12 @@ patches
     cutting UTF-8 input mid-sequence. We negate both conditions, which
     restores the pre-3de61ef behaviour byte for byte.
     sbase-utf8-point.patch
+  * not a patch: sbase's box install copies each tool with the host's
+    'cp -f' (ubase and abase use 'ln -sf'), which writes through an
+    existing symlink. Both suites ship 'dd' and 'mknod', so rebuilding
+    sbase alone overwrote 'ubase-box' with sbase's 'mknod' and broke the
+    ramdisk while the build still exited 0. 'scripts/build.sh' drops those
+    symlinks before installing and relinks them afterwards.
 - ubase
   * 'sys/sysmacros.h' is missing for 'minor' and 'major'
   * nbd-client gets killed before calling killall5, we cannot mark it
