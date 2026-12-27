@@ -564,27 +564,35 @@ bugs
   ideally. For now both stages are building a full cross-compiler and
   then superflous architectures are removed. Fixing this likely needs
   some rewrite of the tcc Makefiles.
-- The native compiler in stage1 doesn't set pathes correctly:
-    # tcc -o test test.c
-    tcc: error: file 'crt1.o' not found
-    tcc: error: file 'crti.o' not found
-    test.c:1: error: include file 'stdio.h' not found
-  Does recompiling it help?
-  It's just search pathes presumably still being hard-coded to root/stage1,
-  this works for now (as workaround):
-   cat > test.c <<EOF
+- The native compiler works inside the i486 system, stage1 builds two
+  i386 compilers:
+  - build/stage1/bin/i386-tcc: runs on the host and has the paths of the
+    build directory compiled in
+  - build/stage1/bin/i386-tcc-native: has the paths of the target compiled
+    in (/lib, /include, /lib/tcc), 'create_root.sh' installs it as
+    /bin/i386-tcc
+  One binary with both paths is a bad idea, it could pick up the 64-bit
+  crt1.o and libraries in /lib of the host.
+  No additional parameters for paths, crt1.o or libc.a are needed:
+    cat > test.c <<EOF
 #include <stdio.h>
-#include <stdlib.h>
-int main( int argc, char *argv[] ) {
-  puts( "hello" );
-  exit( 0 );
+int main(void)
+{
+	puts("Hello");
+	return 0;
 }
 EOF
-    i386-tcc -vv -static -L/lib -I/include -nostdlib -c  -o test.o test.c
-    i386-tcc -vv -static -L/lib -I/include -nostdlib -o test /lib/crt1.o test.o /lib/libc.a
-  so recompiling it inside the chroot might work (though it needs patching
-  again and a stage2 probably, as it has to run inside the chroot and eventually
-  even inside a qemu emulation).
+    tcc -o test test.c
+    ./test
+  'tcc' is a wrapper (local/bin/tcc) around 'i386-tcc'. When linking a program
+  it adds '-static', if dynamic linking is not supported. It is supported, if
+  the loader 'i386-tcc' puts into the binaries ('elfinterp' in 'i386-tcc
+  -print-search-dirs') and /lib/libc.so exist. Currently we have neither.
+  With '-c', '-E' and '-shared' nothing is added.
+  Restrictions:
+  - when calling 'i386-tcc' directly, always link with '-static'. Without it
+    the program compiles, but fails to start with 'No such file or directory'
+  - 'i386-tcc -run' doesn't work: file 'i386-runmain.o' not found
 - currently we bundle too many things in the initial ramdisk:
   - all kernel modules (instead of just the essential or/and the ones
     fitting to the hardware)
@@ -644,28 +652,8 @@ EOF
   -> right, where to, or does it live in the cache only?
   Freeing initrd memory: 688K
   -> is this our ramdisk? we didn't to switch_root yet
-- tcc is almost usable inside the i486 system, just some pathes are
-  wrong, this small example works fine:
-  mkdir -p /home/abaumann/projects/i486tcc-linux/build/stage1
-  /home/abaumann/projects/i486tcc-linux/build/stage1
-  ln -s /include .
-  ln -s /lib .
-  cat test.c <<EOF
-#include <stdio.h>
-#include <stdlib.h>
-#include <unistd.h>
-int main( int argc, char *argv[] )
-{
-    puts( "hello" );
-    
-    exit( EXIT_SUCCESS );
-}
-EOF
-  i386-tcc -I/include -c -o test.o test.c
-  i386-tcc -static -nostdlib -o test test.o /lib/crt1.o /lib/libc.a
-  => the standard search paths need to be adapted, then the compiler from stage1 should work
-  => recompilation of tcc inside the 486 system might be a problem because
-     of the build system
+- recompilation of tcc inside the 486 system might be a problem because
+  of the build system
 - modern Xorg ist out of reach (and old devices DO have good framebuffer support!),
   Xvesa from tinyx doesn't build because of missin vm86 stuff (presumable for mode
   timing), this might be because we use musl?

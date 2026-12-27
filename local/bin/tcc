@@ -1,0 +1,33 @@
+#!/bin/sh
+
+# wrapper around 'i386-tcc', links statically if the system doesn't support
+# dynamic linking. Use 'i386-tcc' for the plain compiler.
+
+case "$#:$1" in
+	# only print something (usage, version, search paths)
+	0:|1:-v|1:-vv|1:-h|1:-hh|1:--help|1:--version)
+		exec i386-tcc "$@"
+		;;
+	# tools, must be the first argument
+	*:-ar|*:-impdef)
+		exec i386-tcc "$@"
+		;;
+esac
+
+# not linking a program: compile only, preprocess only, shared library
+for arg in "$@"; do
+	case "$arg" in
+		-c|-E|-shared)
+			exec i386-tcc "$@"
+			;;
+	esac
+done
+
+# linking: a dynamic program needs the loader i386-tcc puts into the binary
+# and a shared C library
+LOADER=`i386-tcc -print-search-dirs | sed -n '/^elfinterp:/{n;s/^ *//;p;}'`
+if [ -n "$LOADER" ] && [ -x "$LOADER" ] && [ -f /lib/libc.so ]; then
+	exec i386-tcc "$@"
+fi
+
+exec i386-tcc -static "$@"

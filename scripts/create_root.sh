@@ -37,6 +37,10 @@ sudo rmdir "${BASE}/root/lost+found"
 
 cp -R "${BASE}/build/stage1"/* "${BASE}/root"
 
+# use the tcc with the search paths of the target, not the one with the
+# paths of the build directory
+mv -f "${ROOT}/bin/i386-tcc-native" "${ROOT}/bin/i386-tcc"
+
 # remove cross-compilers
 # TODO: they should not be built in the first place
 rm -f "${ROOT}"/bin/x86_64*tcc

@@ -92,6 +92,17 @@ if [ ! -x "${BASE}/build/stage1/bin/i386-tcc" ]; then
 	make -j$CPUS install
 	ln -fs tcc/i386-libtcc1.a "${BASE}/build/stage1/lib/."
 	echo patchelf --remove-interpreter "${BASE}/build/stage1/bin/i386-tcc"
+	# the i386-tcc above runs on the host and has the paths of the build
+	# directory compiled in. Build a second one with the paths as seen
+	# inside the i486 system, 'create_root.sh' installs it as 'i386-tcc'.
+	# Don't use one binary with both paths, it would then find the (64-bit)
+	# crt1.o and libraries in /lib of the host.
+	rm -f i386-tcc i386-tcc.o
+	make i386-tcc LDFLAGS=-static \
+		ROOT-i386= CRT-i386=/lib LIB-i386="/lib:{B}" \
+		INC-i386="/include:{B}/include" \
+		'EXTRA-DEFS=-DCONFIG_TCCDIR="\"/lib/tcc\""'
+	cp i386-tcc "${BASE}/build/stage1/bin/i386-tcc-native"
 	cd .. || exit 1
 else
 	echo "stage1 tcc-i386 binary exists"
