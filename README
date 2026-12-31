@@ -1375,6 +1375,9 @@ Unsorted links
   - https://manpages.ubuntu.com/manpages/xenial/man1/fbi.1.html
   - https://kevinboone.me/linuxfbc.html?i=1
   - https://benpfaff.org/projects.html: vga16fb
+- lowlevel vga Cirrus Logic GD5424
+  - libx86: https://gitlab.archlinux.org/grawlinson/libx86, real mode VESA functions,
+    mode setting, switching banks for VESA 1.x
 - fonts
   - https://github.com/ntwk/vga-font
 - https://github.com/vvaltchev/tilck: syscall compatible to Linux kernel,
@@ -1382,6 +1385,29 @@ Unsorted links
   close to what we currently run on i486tcclinux
 - others doing things on i486
   - https://kobolt.github.io/article-257.html
+- possible software to add
+  - lightweight http server and client
+    - libraries
+      - https://github.com/markusfisch/libhttp
+      - https://github.com/erkkah/naett
+    - server
+      - https://www.gnu.org/software/libmicrohttpd
+      - https://git.suckless.org/quark
+      - https://gitlab.archlinux.org/archlinux/packaging/packages/darkhttpd
+      - https://github.com/troglobit/merecat/
+      - https://acme.com/software/thttpd/
+    - client
+      - https://gitlab.com/gnuwget/wget2
+  - build tools
+    - https://gitlab.archlinux.org/archlinux/packaging/packages/bmake
+    - https://github.com/ibara/make
+    - https://github.com/ctarbide/omake
+  - Plan9 stuff
+    - https://9fans.github.io/plan9port/
+- crunching and making smaller binaries, dynamic libraries
+  - https://github.com/lunar-sh/tinybase
+  - https://github.com/jserv/min-dl
+  - https://github.com/marssaxman/startc
 
 Real hardware
 -------------
