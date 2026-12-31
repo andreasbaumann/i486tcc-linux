@@ -1,4 +1,5 @@
 Python 3.14.2
+-------------
 
 - stdatomic and a pyatomic_tcc.h
 - In file included from Objects/obmalloc.c:23:
@@ -45,10 +46,18 @@ CFLAGS='-Og -g' LDFLAGS='-g' CC=tcc ./configure --without-ensurepip \
 	--disable-shared
 CFLAGS='-Og -g' LDFLAGS='-g -static' CC=tcc make
 
-Pyhton 3.8.0
+Python 3.8.0
 
 autoreconf -v
 CFLAGS='-Og -g' LDFLAGS='-g' CC=tcc ./configure --without-ensurepip \
 	--without-pymalloc --disable-ipv6 \
 	--disable-shared --without-pydebug --disable-optimizations
 make
+
+other pythons
+-------------
+
+micropython-1.27.0.tgz
+Python-3.14.2.tgz
+python-on-a-chip.zip 
+tinypy.tgz
